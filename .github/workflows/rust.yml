@@ -49,3 +49,41 @@ jobs:
         run: cargo run --locked -p rustmp-server -- --help
       - name: Check PCAP inspector CLI
         run: cargo run --locked -p rustmp-protocol --bin rustmp-trace -- --help
+
+  package:
+    name: Package Control (${{ matrix.os }})
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+      - name: Set up stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build release binaries
+        run: cargo build --locked --release -p rustmp-server -p rustmp-control
+      - name: Stage Windows portable package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target/release/rustmp-control.exe dist/
+          Copy-Item target/release/rustmp-server.exe dist/
+          Copy-Item config.json,CONTROL_PANEL.md,LICENSE,open-rustmp-control.bat dist/
+      - name: Stage Linux portable package
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp target/release/rustmp-control target/release/rustmp-server dist/
+          cp config.json CONTROL_PANEL.md LICENSE open-rustmp-control.sh dist/
+          chmod +x dist/rustmp-control dist/rustmp-server dist/open-rustmp-control.sh
+      - name: Upload ready-to-run binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: rustmp-control-${{ matrix.os }}
+          path: dist/
+          if-no-files-found: error
