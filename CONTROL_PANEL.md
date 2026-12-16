@@ -43,6 +43,17 @@ cargo run --locked -p rustmp-control -- --no-browser
 
 HTTP-порт панели можно изменить через `--port 9000`. Адрес интерфейса всё равно **всегда 127.0.0.1**, а реальный UDP-сервер при старте из панели получает `--bind 127.0.0.1`.
 
+## Готовые портативные сборки (без установки Rust)
+
+GitHub Actions дополнительно собирает два набора файлов:
+
+- `rustmp-control-windows-latest`: `rustmp-control.exe`, `rustmp-server.exe`, `config.json`, документация, запускатель `open-rustmp-control.bat`.
+- `rustmp-control-ubuntu-latest`: `rustmp-control`, `rustmp-server`, `config.json`, документация, запускатель `open-rustmp-control.sh`.
+
+Артефакты появятся во вкладке **Actions** соответствующего успешного запуска CI, внизу страницы. Распакуйте архив в одну папку и запустите `open-rustmp-control.bat` (Windows) либо `bash open-rustmp-control.sh` (Linux). Доступ к интернету для работы самой панели не нужен.
+
+Это портативные архивы, **не полноценный установщик и не отдельное нативное окно**. Срок хранения CI-артефактов определяется настройками GitHub.
+
 ## Архитектура
 
 ```text
