@@ -33,7 +33,7 @@ REQUIRED = (
     "Cargo.lock",
     "config.json",
 )
-PACKAGES = ("rustmp-core", "rustmp-protocol", "rustmp-server", "rustmp-transport")
+PACKAGES = ("rustmp-control", "rustmp-core", "rustmp-protocol", "rustmp-server", "rustmp-transport")
 
 
 def check() -> list[str]:
