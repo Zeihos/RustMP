@@ -68,7 +68,7 @@ cargo test --locked --workspace --all-targets
 
 Дважды нажмите `start-control-windows.bat` из папки репозитория. Панель откроется в браузере на `http://127.0.0.1:8787`; через неё можно запустить и остановить локальный диагностический сервер, проверить UDP и изучить журнал.
 
-На Linux: `bash start-control-linux.sh`. Подробная документация, ограничения и описание безопасности — **[CONTROL_PANEL.md](CONTROL_PANEL.md)**.
+На Linux: `bash start-control-linux.sh`. Подробная документация, ограничения и описание безопасности — **[CONTROL_PANEL.md](CONTROL_PANEL.md)**. После успешного CI также доступны готовые портативные сборки Windows/Linux во вкладке [Actions](https://github.com/Zeihos/RustMP/actions) — Rust устанавливать для них не нужно.
 
 **3. Запустить сервер протокольной диагностики вручную**
 
