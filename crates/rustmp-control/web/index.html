@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="RUSTMP Control — локальная панель управления экспериментальным серверным стеком RustMP.">
+  <title>RUSTMP Control — Панель управления</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-a" aria-hidden="true"></div>
+  <div class="ambient ambient-b" aria-hidden="true"></div>
+  <div class="ambient ambient-c" aria-hidden="true"></div>
+  <div class="ornament ornament-one" aria-hidden="true">✦</div>
+  <div class="ornament ornament-two" aria-hidden="true">◇</div>
+  <div class="ornament ornament-three" aria-hidden="true">✳</div>
+
+  <div class="app">
+    <header class="topbar glass">
+      <a class="brand" href="#" data-go="overview" aria-label="RUSTMP Control — обзор">
+        <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3 20 12 29 16 20 20 16 29 12 20 3 16 12 12Z" fill="currentColor"/></svg></span>
+        <span class="brand-text"><strong>RUSTMP</strong><small>CONTROL</small></span>
+      </a>
+      <span class="bar-divider" aria-hidden="true"></span>
+      <nav class="nav" aria-label="Основная навигация">
+        <button class="nav-tab active" type="button" data-go="overview" aria-current="page">Обзор</button>
+        <button class="nav-tab" type="button" data-go="protocol">Протокол</button>
+        <button class="nav-tab" type="button" data-go="console">Консоль</button>
+        <button class="nav-tab" type="button" data-go="settings">Настройки</button>
+      </nav>
+      <div class="top-actions">
+        <span class="top-status" id="top-status"><i class="status-led"></i> Не запущен</span>
+        <button id="top-start" class="action-pill" type="button">Запустить <span aria-hidden="true">↗</span></button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="page-heading">
+        <div>
+          <p class="eyebrow"><span class="tiny-star">✦</span> ЛОКАЛЬНАЯ СТАНЦИЯ УПРАВЛЕНИЯ <span class="eyebrow-separator">/</span> RUSTMP</p>
+          <h1>Серверная платформа.<br><span>Всё под контролем.</span></h1>
+          <p class="heading-description">Управляй диагностическим сервером, следи за UDP и изучай развитие собственного сетевого движка.</p>
+        </div>
+        <div class="heading-chip glass"><span class="chip-orbit">◈</span><div><strong>Network Alpha</strong><span id="heading-version">RustMP · загрузка</span></div></div>
+      </section>
+
+      <section class="view active" id="view-overview" aria-label="Обзор">
+        <div class="dashboard-grid">
+          <article class="panel glass server-panel">
+            <div class="card-header"><div class="card-title"><span class="symbol">◉</span><h2>Управление сервером</h2></div><span class="small-info">Локальный режим</span></div>
+            <div class="server-hero">
+              <div>
+                <div class="mini-label">СОСТОЯНИЕ ПРОЦЕССА</div>
+                <div class="big-state" id="server-title">Сервер остановлен</div>
+                <p id="server-description">Запусти RustMP для диагностики UDP Query и legacy RakNet.</p>
+              </div>
+              <div class="signal-art" aria-hidden="true"><span class="signal-ring ring-one"></span><span class="signal-ring ring-two"></span><span class="signal-ring ring-three"></span><span class="signal-core">R</span></div>
+            </div>
+            <div class="server-actions">
+              <button id="start-server" class="button button-primary" type="button"><span aria-hidden="true">▶</span> Запустить сервер</button>
+              <button id="stop-server" class="button button-muted" type="button" disabled><span aria-hidden="true">■</span> Остановить</button>
+            </div>
+            <div class="card-foot split-line"><div><span class="foot-dot"></span> <span id="udp-status">UDP не проверен</span></div><div>PID <b id="server-pid">—</b></div><div>Сеанс <b id="server-uptime">—</b></div></div>
+          </article>
+
+          <article class="panel glass network-panel">
+            <div class="card-header"><div class="card-title"><span class="symbol">⌁</span><h2>Сеть</h2></div><span class="card-caret">↗</span></div>
+            <div class="network-box"><span class="mini-label">АДРЕС ДИАГНОСТИЧЕСКОГО СЕРВЕРА</span><div class="network-address" id="udp-address">127.0.0.1<span>:7777</span></div><span class="network-caption">UDP / SA-MP Query</span></div>
+            <div class="network-lines">
+              <div class="network-line"><span><i class="status-led" id="network-dot"></i> Ответ на ping</span><strong id="network-reply">Нет</strong></div>
+              <div class="network-line"><span>HTTP-панель</span><strong id="http-address">127.0.0.1:8787</strong></div>
+              <div class="network-line"><span>Доступ из интернета</span><strong>Закрыт</strong></div>
+            </div>
+            <p class="panel-note">Управление привязано только к этому компьютеру.</p>
+          </article>
+
+          <article class="panel glass components-panel">
+            <div class="card-header"><div class="card-title"><span class="symbol">▦</span><h2>Компоненты</h2></div><button class="text-link" data-go="protocol" type="button">Подробнее ↗</button></div>
+            <div class="component-list">
+              <div class="component"><span class="component-glyph violet">◈</span><div><strong>UDP Query</strong><small>Информация о сервере</small></div><span class="component-state ready">База</span></div>
+              <div class="component"><span class="component-glyph blue">⌁</span><div><strong>Legacy RakNet</strong><small>Offline / ACK / retry</small></div><span class="component-state partial">Частично</span></div>
+              <div class="component"><span class="component-glyph amber">⬡</span><div><strong>Pre-auth</strong><small>Только localhost</small></div><span class="component-state partial">Эксперимент</span></div>
+              <div class="component"><span class="component-glyph grey">◇</span><div><strong>Game RPC / Pawn</strong><small>Игровое подключение</small></div><span class="component-state soon">Не готово</span></div>
+            </div>
+            <p class="panel-note">Статусы основаны на реализованных модулях, не на реальных игровых сессиях.</p>
+          </article>
+
+          <article class="panel glass activity-panel">
+            <div class="card-header"><div class="card-title"><span class="symbol">≡</span><h2>Активность</h2></div><button class="text-link" data-go="console" type="button">Открыть консоль ↗</button></div>
+            <div class="terminal-preview" id="recent-logs" aria-live="polite"><div class="log-placeholder"><span class="terminal-prompt">›</span> Здесь появятся реальные сообщения сервера после запуска.</div></div>
+            <div class="card-foot activity-foot"><span><span class="pulse-dot"></span> Только сообщения процесса</span><span>Буфер 180 строк</span></div>
+          </article>
+
+          <article class="panel glass roadmap-panel">
+            <div class="card-header"><div class="card-title"><span class="symbol">◇</span><h2>Дорожная карта</h2></div><span class="small-info">В разработке</span></div>
+            <div class="roadmap-item"><div class="roadmap-check done">✓</div><div><strong>Основа RustMP</strong><small>Workspace, Query, тесты</small></div><span>Готово</span></div>
+            <div class="roadmap-item"><div class="roadmap-check current">↗</div><div><strong>Сетевой транспорт</strong><small>RakNet, ACK, split и pre-auth</small></div><span>Сейчас</span></div>
+            <div class="roadmap-item"><div class="roadmap-check">○</div><div><strong>Реальный вход игроков</strong><small>Проверка handshake/auth</small></div><span>Позже</span></div>
+            <div class="roadmap-item"><div class="roadmap-check">○</div><div><strong>Синхронизация и Pawn</strong><small>Игровые системы и расширения</small></div><span>Позже</span></div>
+          </article>
+
+          <article class="panel glass caution-panel">
+            <div class="card-header"><div class="card-title"><span class="symbol">✳</span><h2>Статус разработки</h2></div></div>
+            <div class="caution-orb">α</div>
+            <h3>Это ещё не игровой сервер</h3>
+            <p>RustMP отвечает на диагностические запросы, но настоящий клиент GTA San Andreas пока не может войти в игровой мир.</p>
+            <button class="button button-quiet" type="button" data-go="protocol">Что уже реализовано <span>↗</span></button>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-protocol" aria-label="Протокол" hidden>
+        <div class="section-heading"><div><p class="eyebrow">ТЕХНОЛОГИИ / ПРОТОКОЛ</p><h2>Сетевой стек RustMP</h2><p>Без приукрашивания: что работает, а что требует настоящих клиентских захватов.</p></div></div>
+        <div class="protocol-grid">
+          <article class="panel glass detail-card"><span class="detail-icon">◈</span><h3>UDP Query</h3><p>Обработка информации о сервере, тесты ответов и ограничение частоты запросов.</p><span class="detail-tag">Базовая реализация</span></article>
+          <article class="panel glass detail-card"><span class="detail-icon">⌁</span><h3>Legacy RakNet</h3><p>Offline open, cookie-проверки, кодеки ACK, надёжные кадры и фрагментация.</p><span class="detail-tag partial">Частично</span></article>
+          <article class="panel glass detail-card"><span class="detail-icon">⬡</span><h3>VerifiedSessions</h3><p>Подготовка reliable-пакетов, планирование retry, атомарная обработка ACK; библиотечный слой без игрового входа.</p><span class="detail-tag partial">Без интеграции с игровым входом</span></article>
+          <article class="panel glass detail-card"><span class="detail-icon">⌘</span><h3>PCAP / rustmp-trace</h3><p>Анализ classic PCAP, временных линий и подтверждений без публикации payload.</p><span class="detail-tag">Синтетические тесты</span></article>
+          <article class="panel glass detail-card"><span class="detail-icon">◇</span><h3>Game RPC и игроки</h3><p>Полное подключение клиента, авторизация, синхронизация игрока и транспорта.</p><span class="detail-tag planned">Не реализовано</span></article>
+          <article class="panel glass detail-card"><span class="detail-icon">▧</span><h3>Pawn / AMX</h3><p>Совместимость игровых модов, natives, callbacks, плагины и API расширений.</p><span class="detail-tag planned">Не реализовано</span></article>
+        </div>
+        <div class="notice-panel glass"><span>!</span><div><strong>Реальная совместимость пока не доказана</strong><p>Для следующего этапа нужны собственные двусторонние захваты трафика настоящих SA-MP 0.3.7 / open.mp клиентов. Диагностический обмен нельзя считать авторизацией игрока.</p></div></div>
+      </section>
+
+      <section class="view" id="view-console" aria-label="Консоль" hidden>
+        <div class="section-heading"><div><p class="eyebrow">НАБЛЮДЕНИЕ / КОНСОЛЬ</p><h2>Журнал событий</h2><p>Вывод управляемого серверного процесса в реальном времени, без поддельных строк.</p></div></div>
+        <article class="panel glass console-panel">
+          <div class="console-toolbar"><div class="console-heading"><span class="console-dots"><i></i><i></i><i></i></span><strong>rustmp-server</strong><span class="console-caption">stdout + stderr</span></div><div class="console-controls"><label class="search"><span>⌕</span><input id="log-filter" type="search" placeholder="Поиск по журналу" aria-label="Поиск по журналу"></label><button id="clear-logs" type="button" class="button button-muted">Очистить</button></div></div>
+          <div class="console-scroll" id="console-logs" role="log" aria-live="polite"><p class="empty-console">Журнал пуст. Запусти сервер на вкладке «Обзор».</p></div>
+          <div class="console-bottom"><span>Сохраняются только последние 180 строк текущего сеанса</span><span class="console-indicator">● Локально</span></div>
+        </article>
+      </section>
+
+      <section class="view" id="view-settings" aria-label="Настройки" hidden>
+        <div class="section-heading"><div><p class="eyebrow">ПЕРСОНАЛИЗАЦИЯ / НАСТРОЙКИ</p><h2>Твой интерфейс</h2><p>Аккуратные настройки оформления и реальные параметры локального экземпляра.</p></div></div>
+        <div class="settings-grid">
+          <article class="panel glass setting-card"><div class="card-title"><span class="symbol">✦</span><h2>Оформление</h2></div><p>Тёмная полупрозрачная тема в духе KNICE — собственная реализация для RustMP.</p><h3>Цветовой акцент</h3><div class="swatches" role="group" aria-label="Цветовой акцент"><button type="button" class="swatch selected" data-accent="lilac" aria-label="Сиреневый" title="Сиреневый"></button><button type="button" class="swatch" data-accent="blue" aria-label="Синий" title="Синий"></button><button type="button" class="swatch" data-accent="mint" aria-label="Мятный" title="Мятный"></button></div><label class="toggle-row"><span><strong>Меньше анимации</strong><small>Отключить фоновые движения</small></span><input type="checkbox" id="motion-toggle"><span class="switch-track"></span></label></article>
+          <article class="panel glass setting-card"><div class="card-title"><span class="symbol">⌁</span><h2>Экземпляр сервера</h2></div><div class="setting-line"><span>Название</span><strong id="setting-name">RUSTMP</strong></div><div class="setting-line"><span>UDP-порт</span><strong id="setting-port">7777</strong></div><div class="setting-line"><span>Адрес привязки</span><strong>127.0.0.1</strong></div><div class="setting-line"><span>Версия</span><strong id="setting-version">—</strong></div><div class="settings-warning">Параметры читаются из <code>config.json</code>. Панель намеренно не изменяет настройки сервера автоматически.</div></article>
+        </div>
+      </section>
+    </main>
+    <footer class="footer"><span>✦ RUSTMP CONTROL <span class="sep">/</span> NETWORK ALPHA</span><span>Локальная разработка · Не является игровым клиентом или публичной админ-панелью</span><a href="https://github.com/Zeihos/RustMP" target="_blank" rel="noopener noreferrer">GitHub ↗</a></footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
