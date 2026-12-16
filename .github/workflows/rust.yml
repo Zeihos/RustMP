@@ -41,6 +41,10 @@ jobs:
         run: cargo check --locked --workspace --all-targets
       - name: Test all workspace targets
         run: cargo test --locked --workspace --all-targets
+      - name: Validate control dashboard JavaScript
+        run: node --check crates/rustmp-control/web/app.js
+      - name: Check control panel CLI
+        run: cargo run --locked -p rustmp-control -- --help
       - name: Check server CLI
         run: cargo run --locked -p rustmp-server -- --help
       - name: Check PCAP inspector CLI
