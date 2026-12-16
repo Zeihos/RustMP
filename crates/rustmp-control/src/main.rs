@@ -403,7 +403,8 @@ mod tests {
     fn html_contains_real_rustmp_elements_not_fake_players() {
         assert!(INDEX.contains("RUSTMP"));
         assert!(INDEX.contains("Запустить сервер"));
-        assert!(SCRIPT.contains("/api/server/start"));
+        assert!(SCRIPT.contains('"/api/" + action'));
+        assert!(SCRIPT.contains('performAction("server/start")'));
         assert!(STYLE.contains("backdrop-filter"));
     }
     fn http_round_trip(request: &str) -> String {
