@@ -71,6 +71,9 @@ impl State {
 
     fn server_exe(&self) -> PathBuf {
         let suffix = if cfg!(windows) { ".exe" } else { "" };
+        // Release bundles place both executables next to config.json.
+        let bundled = self.root.join(format!("rustmp-server{suffix}"));
+        if bundled.is_file() { return bundled; }
         let debug = self.root.join("target").join("debug")
             .join(format!("rustmp-server{suffix}"));
         if debug.is_file() { return debug; }
@@ -320,8 +323,12 @@ fn handle(stream: &mut TcpStream, state: &mut State, port: u16) -> io::Result<()
 
 fn project_root() -> io::Result<PathBuf> {
     let cwd = env::current_dir()?;
-    if cwd.join("config.json").is_file() && cwd.join("Cargo.toml").is_file() {
-        return Ok(cwd);
+    // Works both in a source checkout and a self-contained release bundle.
+    if cwd.join("config.json").is_file() { return Ok(cwd); }
+    if let Ok(executable) = env::current_exe() {
+        if let Some(folder) = executable.parent() {
+            if folder.join("config.json").is_file() { return Ok(folder.to_owned()); }
+        }
     }
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     let Some(root) = manifest.parent().and_then(Path::parent) else {
