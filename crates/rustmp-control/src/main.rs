@@ -157,7 +157,7 @@ impl State {
         if socket.send_to(&ping, target).is_err() { return false; }
         let mut received = [0u8; 64];
         matches!(socket.recv_from(&mut received),
-            Ok((5, origin)) if origin == target.into()
+            Ok((5, origin)) if origin == std::net::SocketAddr::V4(target)
                 && received[..5] == [37, 82, 77, 80, 33])
     }
 
@@ -273,6 +273,9 @@ fn handle(stream: &mut TcpStream, state: &mut State, port: u16) -> io::Result<()
             source.truncate(end + 4);
             break;
         }
+    }
+    if source.len() > MAX_REQUEST_BYTES || !source.ends_with(b"\r\n\r\n") {
+        return json_reply(stream, "400 Bad Request", json!({"error":"Слишком большие или неполные заголовки"}));
     }
     let Ok(request) = parse_request(&source) else {
         return json_reply(stream, "400 Bad Request", json!({"error":"Некорректный HTTP-запрос"}));
@@ -403,6 +406,49 @@ mod tests {
         assert!(SCRIPT.contains("/api/server/start"));
         assert!(STYLE.contains("backdrop-filter"));
     }
+    fn http_round_trip(request: &str) -> String {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let request = request.replace("{PORT}", &addr.port().to_string());
+        let mut client = TcpStream::connect(addr).unwrap();
+        client.write_all(request.as_bytes()).unwrap();
+        let (mut inbound, _) = listener.accept().unwrap();
+        let mut state = State::new(project_root().unwrap());
+        handle(&mut inbound, &mut state, addr.port()).unwrap();
+        drop(inbound);
+        let mut output = String::new();
+        client.read_to_string(&mut output).unwrap();
+        output
+    }
+
+    #[test]
+    fn actual_http_status_is_local_and_has_no_fake_players() {
+        let response = http_round_trip(
+            "GET /api/status HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\n\r\n");
+        assert!(response.starts_with("HTTP/1.1 200 OK"), "{response}");
+        assert!(response.contains("\"players_supported\":false"));
+        assert!(response.contains("\"running\":false"));
+        assert!(response.contains("Content-Security-Policy:"));
+        assert!(!response.contains("Access-Control-Allow-Origin:"));
+        let homepage = http_round_trip(
+            "GET / HTTP/1.1\r\nHost: localhost:{PORT}\r\n\r\n");
+        assert!(homepage.contains("RUSTMP Control"));
+        assert!(homepage.contains("<!doctype html>"));
+    }
+
+    #[test]
+    fn actual_http_rejects_cross_site_server_control() {
+        let hostile = http_round_trip(
+            "POST /api/server/start HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\nOrigin: https://attacker.example\r\nX-RustMP-Control: 1\r\nContent-Length: 0\r\n\r\n");
+        assert!(hostile.starts_with("HTTP/1.1 403 Forbidden"), "{hostile}");
+        let no_header = http_round_trip(
+            "POST /api/server/stop HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\nContent-Length: 0\r\n\r\n");
+        assert!(no_header.starts_with("HTTP/1.1 403 Forbidden"), "{no_header}");
+        let rebinding = http_round_trip(
+            "GET /api/status HTTP/1.1\r\nHost: attacker.example:{PORT}\r\n\r\n");
+        assert!(rebinding.starts_with("HTTP/1.1 403 Forbidden"), "{rebinding}");
+    }
+
     #[test]
     fn log_buffer_is_bounded() {
         let queue = Arc::new(Mutex::new(VecDeque::new()));
